@@ -1,0 +1,152 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class FileSimulator {
+public:
+    FileSimulator& operator<<(const string &text) {
+        cout << text;
+        return *this;
+    }
+
+    FileSimulator& operator<<(const char *text) {
+        cout << text;
+        return *this;
+    }
+
+    template<typename T>
+    FileSimulator& operator<<(const T &value) {
+        cout << value;
+        return *this;
+    }
+};
+
+class Bank {
+protected:
+    string bankName;
+public:
+    Bank(string name = "SBI") {
+        bankName = name;
+    }
+    void showBank(FileSimulator &file) {
+        cout << "\nWelcome to " << bankName << " Bank\n";
+        file << "\nWelcome to " << bankName << " Bank\n";
+    }
+};
+
+class Account : public Bank {
+protected:
+    string name;
+    int accNo;
+    float balance;
+    static int totalAccounts;
+public:
+    Account(string bank = "SBI") : Bank(bank) {
+        balance = 0;
+        totalAccounts++;
+    }
+
+    void openAccount(FileSimulator &file) {
+        cout << "\nEnter Account Holder Name: ";
+        cin >> name;
+        cout << "Enter Account Number: ";
+        cin >> accNo;
+        cout << "Account opened successfully!\n";
+
+        file << "\n--- New Account Opened ---\n";
+        file << "Name: " << name << "\n";
+        file << "Account No: " << accNo << "\n";
+        file << "Bank: " << bankName << "\n";
+    }
+
+    void deposit(float amount, FileSimulator &file) {
+        balance += amount;
+        cout << "Deposited: Rs." << amount << "\n";
+        file << "Deposited: Rs." << amount << "\n";
+    }
+
+    void withdraw(float amount, FileSimulator &file) {
+        if (amount > balance) {
+            cout << "Insufficient Balance!\n";
+            file << "Failed Withdrawal: Rs." << amount << " (Insufficient Balance)\n";
+        } else {
+            balance -= amount;
+            cout << "Withdrawn: Rs." << amount << "\n";
+            file << "Withdrawn: Rs." << amount << "\n";
+        }
+    }
+
+    virtual void showAccount(FileSimulator &file) {
+        cout << "\n--- Account Details ---\n";
+        cout << "Name: " << name << "\n";
+        cout << "Account No: " << accNo << "\n";
+        cout << "Balance: Rs." << balance << "\n";
+
+        file << "\n--- Account Details ---\n";
+        file << "Name: " << name << "\n";
+        file << "Account No: " << accNo << "\n";
+        file << "Balance: Rs." << balance << "\n";
+    }
+
+    static void showTotalAccounts(FileSimulator &file) {
+        cout << "\nTotal Accounts Opened: " << totalAccounts << "\n";
+        file << "\nTotal Accounts Opened: " << totalAccounts << "\n";
+    }
+
+    ~Account() {
+        cout << "\nAccount of " << name << " closed.\n";
+    }
+};
+
+int Account::totalAccounts = 0;
+
+class SavingsAccount : public Account {
+    float interestRate;
+public:
+    SavingsAccount() {
+        interestRate = 0.05;
+    }
+
+    void addInterest(FileSimulator &file) {
+        float interest = balance * interestRate;
+        balance += interest;
+        cout << "Interest Added: Rs." << interest << "\n";
+        file << "Interest Added: Rs." << interest << "\n";
+    }
+
+    void showAccount(FileSimulator &file) override {
+        cout << "\n--- Savings Account ---\n";
+        cout << "Holder: " << name << "\n";
+        cout << "Account No: " << accNo << "\n";
+        cout << "Balance: Rs." << balance << "\n";
+        cout << "Interest Rate: " << interestRate * 100 << "%\n";
+
+        file << "\n--- Savings Account ---\n";
+        file << "Holder: " << name << "\n";
+        file << "Account No: " << accNo << "\n";
+        file << "Balance: Rs." << balance << "\n";
+        file << "Interest Rate: " << interestRate * 100 << "%\n";
+    }
+};
+
+int main() {
+    FileSimulator file;
+
+    Bank b("HDFC");
+    b.showBank(file);
+    file << "==============================\n";
+
+    SavingsAccount s;
+    s.openAccount(file);
+    s.deposit(2000, file);
+    s.withdraw(500, file);
+    s.addInterest(file);
+    s.showAccount(file);
+    Account::showTotalAccounts(file);
+
+    file << "\nProgram Ended Successfully.\n";
+    file << "==============================\n";
+
+    cout << "\nAll details displayed successfully (file simulation)\n";
+    return 0;
+}
